@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, Map as MapIcon, Navigation } from 'lucide-react';
 import { UIT_LANDMARKS, UIT_QUESTS } from '../../data/uitData';
 import { useGameStore } from '../../store/useGameStore';
+import { playUISound } from '../../hooks/useAudioManager';
 
 export function Minimap() {
   const campusBounds = useGameStore((s) => s.campusBounds);
@@ -83,7 +84,7 @@ export function Minimap() {
                     key={lm.id}
                     type="button"
                     title={`Dịch chuyển tới ${lm.name}`}
-                    onClick={() => teleportTo(lm.position)}
+                    onClick={() => { playUISound('fasttravel', '/audio/ui/click.mp3').catch(() => {}); teleportTo(lm.position); }}
                     style={{ left: `${xPct}%`, top: `${zPct}%` }}
                     className="group absolute -translate-x-1/2 -translate-y-1/2"
                   >
@@ -135,7 +136,7 @@ export function Minimap() {
                 <button
                   key={lm.id}
                   type="button"
-                  onClick={() => teleportTo(lm.position)}
+                  onClick={() => { playUISound('fasttravel', '/audio/ui/click.mp3').catch(() => {}); teleportTo(lm.position); }}
                   className="truncate rounded-lg border border-white/10 bg-slate-800/80 px-2 py-1.5 text-left text-[11px] font-medium text-slate-200 transition hover:border-sky-400/50 hover:bg-sky-600/40 hover:text-white active:scale-95"
                 >
                   {lm.shortName}

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { CameraRig } from './components/canvas/CameraRig';
@@ -8,7 +8,7 @@ import { Player } from './components/canvas/Player';
 import { ControlPanel } from './components/ui/ControlPanel';
 import { Instructions } from './components/ui/Instructions';
 import { LoadingScreen } from './components/ui/LoadingScreen';
-import { useBackgroundMusic } from './hooks/useAudio';
+import { useAudioManager } from './hooks/useAudioManager';
 
 const Hotspot = lazy(() =>
   import('./components/canvas/Hotspot').then((m) => ({ default: m.Hotspot }))
@@ -36,7 +36,13 @@ const MobileControls = lazy(() =>
 );
 
 export function App() {
-  useBackgroundMusic();
+  const { startProceduralMusic, stopProceduralMusic } = useAudioManager();
+
+  // Start procedural background music (fallback if no music files)
+  useEffect(() => {
+    startProceduralMusic();
+    return () => stopProceduralMusic();
+  }, [startProceduralMusic, stopProceduralMusic]);
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-slate-950">

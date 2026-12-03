@@ -4,11 +4,13 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Landmark, UIT_LANDMARKS } from '../../data/uitData';
 import { useGameStore } from '../../store/useGameStore';
+import { playUISound } from '../../hooks/useAudioManager';
 
 const INTERACT_RADIUS = 5.5;
 const LABEL_VISIBLE_RADIUS = 45;
 
 function openLandmarkDialogue(landmark: Landmark) {
+  playUISound(`hotspot-${landmark.id}`, '/audio/ui/notification.mp3').catch(() => {});
   useGameStore.getState().openDialogue({
     type: 'hotspot',
     title: landmark.name,

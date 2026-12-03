@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpFromLine, Hand } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore';
+import { playUISound } from '../../hooks/useAudioManager';
 
 export function MobileControls() {
   const nearbyPrompt = useGameStore((s) => s.nearbyPrompt);
@@ -77,7 +78,7 @@ export function MobileControls() {
         {nearbyPrompt && !activeDialogue && (
           <button
             type="button"
-            onClick={nearbyPrompt.action}
+            onClick={() => { playUISound('interact', '/audio/ui/click.mp3').catch(() => {}); nearbyPrompt.action(); }}
             className="flex h-11 items-center gap-1.5 rounded-full border border-cyan-400/50 bg-cyan-600/90 px-4 text-xs font-bold text-white shadow-lg active:scale-95"
           >
             <Hand className="h-4 w-4" />

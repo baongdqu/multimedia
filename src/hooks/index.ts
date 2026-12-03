@@ -1,0 +1,22 @@
+export { useBackgroundMusic, playFootstep, updateEngineSound } from './useAudio';
+export { 
+  useAudioManager,
+  playMusic,
+  stopMusic,
+  fadeMusic,
+  playAmbient,
+  stopAmbient,
+  updateAmbientPosition,
+  playSFX,
+  stopSFX,
+  playUISound,
+  startProceduralMusic,
+  stopProceduralMusic,
+  playProceduralFootstep,
+  updateProceduralEngine,
+  setCategoryVolume,
+  setMasterVolume,
+  getCategoryVolume,
+  preloadAllAudio,
+  AUDIO_ASSETS,
+} from './useAudioManager';

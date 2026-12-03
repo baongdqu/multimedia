@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { CapsuleCollider, RapierRigidBody, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { SPAWN_POINT } from '../../data/uitData';
-import { playFootstep } from '../../hooks/useAudio';
+import { playProceduralFootstep, playSFX } from '../../hooks/useAudioManager';
 import { useGameStore } from '../../store/useGameStore';
 import { getGroundHeight } from '../../utils/campusTerrain';
 
@@ -178,7 +178,10 @@ export function Player() {
       stepTimerRef.current += delta;
       if (stepTimerRef.current >= stepInterval) {
         stepTimerRef.current = 0;
-        playFootstep(isSprinting);
+        // Try file-based footstep first, fallback to procedural
+        const surface = isSprinting ? 'gravel' : 'concrete';
+        playSFX(`footstep-${Date.now()}`, `/audio/sfx/footstep_${surface}.mp3`, 0.6)
+          .catch(() => playProceduralFootstep(isSprinting));
       }
     } else {
       stepTimerRef.current = 0;

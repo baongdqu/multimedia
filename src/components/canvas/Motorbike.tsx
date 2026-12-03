@@ -3,7 +3,7 @@ import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { CuboidCollider, RapierRigidBody, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
-import { updateEngineSound } from '../../hooks/useAudio';
+import { updateProceduralEngine, playSFX } from '../../hooks/useAudioManager';
 import { useGameStore } from '../../store/useGameStore';
 import { getGroundHeight } from '../../utils/campusTerrain';
 
@@ -43,7 +43,7 @@ export function Motorbike() {
           speedRef.current = 0;
           store.vehicleSpeed.value = 0;
           store.setIsDriving(false);
-          updateEngineSound(false, 0);
+          updateProceduralEngine(false, 0);
           store.teleportTo([vPos.x - 1.6, Math.max(0.5, vPos.y + 0.5), vPos.z]);
         } else {
           const body = bikeBodyRef.current;
@@ -70,7 +70,7 @@ export function Motorbike() {
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      updateEngineSound(false, 0);
+      updateProceduralEngine(false, 0);
     };
   }, []);
 
@@ -107,7 +107,7 @@ export function Motorbike() {
       // Gently dampen parked bike
       body.setLinvel({ x: vel.x * 0.85, y: 0, z: vel.z * 0.85 }, true);
       store.vehicleSpeed.value = 0;
-      updateEngineSound(false, 0);
+      updateProceduralEngine(false, 0);
 
       // Show prompt when player walks close to the bike
       const dist = Math.hypot(store.playerPosition.x - pos.x, store.playerPosition.z - pos.z);
@@ -185,7 +185,15 @@ export function Motorbike() {
     store.playerPosition.set(pos.x, nextY, pos.z);
     store.entityHeading.value = headingRef.current;
     store.vehicleSpeed.value = Math.abs(speedRef.current);
-    updateEngineSound(true, Math.abs(speedRef.current) / MAX_FORWARD_SPEED);
+    
+    // Try file-based engine sound, fallback to procedural
+    const speedRatio = Math.abs(speedRef.current) / MAX_FORWARD_SPEED;
+    if (speedRatio > 0.1) {
+      playSFX(`engine-${Date.now()}`, '/audio/sfx/engine_rev.mp3', 0.4 * speedRatio, [pos.x, nextY, pos.z])
+        .catch(() => updateProceduralEngine(true, speedRatio));
+    } else {
+      updateProceduralEngine(false, 0);
+    }
   });
 
   return (

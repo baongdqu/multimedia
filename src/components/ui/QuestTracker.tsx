@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Award, CheckCircle2, Gauge, Navigation, RotateCcw, Target, Zap } from 'lucide-react';
 import { UIT_QUESTS } from '../../data/uitData';
 import { useGameStore } from '../../store/useGameStore';
+import { playUISound } from '../../hooks/useAudioManager';
 
 export function QuestTracker() {
   const drlPoints = useGameStore((s) => s.drlPoints);
@@ -108,7 +109,7 @@ export function QuestTracker() {
             </div>
             <button
               type="button"
-              onClick={resetProgress}
+              onClick={() => { playUISound('reset', '/audio/ui/click.mp3').catch(() => {}); resetProgress(); }}
               title="Chơi lại chuỗi nhiệm vụ"
               className="rounded-lg bg-slate-800 p-1.5 text-slate-300 transition hover:bg-slate-700 hover:text-white"
             >

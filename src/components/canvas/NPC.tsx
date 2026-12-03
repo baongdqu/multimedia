@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { NPCData, UIT_NPCS, UIT_QUESTS, UIT_QUIZZES } from '../../data/uitData';
 import { useGameStore } from '../../store/useGameStore';
 import { getGroundHeight } from '../../utils/campusTerrain';
+import { playUISound } from '../../hooks/useAudioManager';
 
 const NPC_INTERACT_RADIUS = 5.5;
 const NPC_LABEL_RADIUS = 45;
@@ -27,6 +28,9 @@ function openNpcDialogue(npc: NPCData) {
     npc.randomGreetings[Math.floor(Math.random() * npc.randomGreetings.length)] ??
     npc.dialogues[0];
   const quiz = UIT_QUIZZES[Math.floor(Math.random() * UIT_QUIZZES.length)];
+
+  // Play interaction sound
+  playUISound(`npc-${npc.id}`, '/audio/ui/notification.mp3').catch(() => {});
 
   if (activeQuest && activeQuest.targetNpcId === npc.id) {
     store.completeQuest(activeQuest.id, activeQuest.rewardDrl);

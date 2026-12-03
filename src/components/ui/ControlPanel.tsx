@@ -15,6 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { TimeOfDay, useGameStore } from '../../store/useGameStore';
+import { playUISound } from '../../hooks/useAudioManager';
 
 const TIME_OPTIONS: { value: TimeOfDay; label: string; Icon: typeof Sun }[] = [
   { value: 'day', label: 'Ngày', Icon: Sun },
@@ -89,7 +90,7 @@ export function ControlPanel() {
         {/* In-Game Clock (click to toggle auto cycle) */}
         <button
           type="button"
-          onClick={toggleAutoTime}
+          onClick={() => { playUISound('clock', '/audio/ui/click.mp3').catch(() => {}); toggleAutoTime(); }}
           title={autoTime ? 'Đồng hồ tự động (Click để tạm dừng)' : 'Đồng hồ đang dừng (Click để bật lại)'}
           className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 font-mono text-xs font-semibold shadow-lg backdrop-blur-md transition active:scale-95 ${
             autoTime
@@ -104,7 +105,7 @@ export function ControlPanel() {
         {/* Rain Toggle */}
         <button
           type="button"
-          onClick={toggleRain}
+          onClick={() => { playUISound('rain', '/audio/ui/click.mp3').catch(() => {}); toggleRain(); }}
           title={isRaining ? 'Tắt mưa' : 'Bật mưa'}
           className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur-md transition active:scale-95 ${
             isRaining
@@ -124,7 +125,7 @@ export function ControlPanel() {
               <button
                 key={value}
                 type="button"
-                onClick={() => setTimeOfDay(value)}
+                onClick={() => { playUISound('time', '/audio/ui/click.mp3').catch(() => {}); setTimeOfDay(value); }}
                 title={`Chế độ ${label}`}
                 className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   active
@@ -142,7 +143,7 @@ export function ControlPanel() {
         {/* Audio Toggle */}
         <button
           type="button"
-          onClick={toggleMute}
+          onClick={() => { playUISound('mute', '/audio/ui/click.mp3').catch(() => {}); toggleMute(); }}
           title={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur-md transition active:scale-95 ${
             isMuted
@@ -157,7 +158,7 @@ export function ControlPanel() {
         {/* Camera Heading Lock Toggle (H) */}
         <button
           type="button"
-          onClick={toggleCameraLockHeading}
+          onClick={() => { playUISound('camera', '/audio/ui/click.mp3').catch(() => {}); toggleCameraLockHeading(); }}
           title="Khóa hướng nhìn theo hướng di chuyển (Phím H)"
           className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur-md transition active:scale-95 ${
             cameraLockHeading
@@ -172,7 +173,7 @@ export function ControlPanel() {
         {/* Camera Mode Toggle */}
         <button
           type="button"
-          onClick={toggleCameraMode}
+          onClick={() => { playUISound('camera', '/audio/ui/click.mp3').catch(() => {}); toggleCameraMode(); }}
           className="flex items-center gap-2 rounded-xl border border-sky-400/30 bg-slate-900/80 px-3.5 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:bg-sky-600/80 active:scale-95"
         >
           <Camera className="h-4 w-4 text-sky-400" />

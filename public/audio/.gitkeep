@@ -1,0 +1,6 @@
+# Audio files go here
+# Structure:
+# ambient/ - Environmental sounds (wind, birds, rain, city)
+# sfx/     - Sound effects (footsteps, engine, doors, interactions)
+# music/   - Background music tracks
+# ui/      - UI sounds (click, hover, notifications)
