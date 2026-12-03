@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo Đồ án — UIT 3D Campus Simulation</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: rgba(15, 23, 42, 0.85);
+      --border: rgba(56, 189, 248, 0.25);
+      --uit-blue: #0284c7;
+      --uit-sky: #38bdf8;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #0c4a6e 0%, #020617 55%, #000000 100%);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .deck {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 24px 60px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 36px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(14px);
+      animation: fadeIn 0.2s ease-out;
+      max-height: 100%;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(2, 132, 199, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--uit-sky);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 36px;
+      line-height: 1.1;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: 24px;
+      margin-bottom: 16px;
+      color: #e0f2fe;
+      border-left: 3px solid var(--uit-sky);
+      padding-left: 10px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 12px 0 6px;
+      color: var(--uit-sky);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+      padding-bottom: 4px;
+    }
+
+    h4 {
+      font-size: 14px;
+      margin: 10px 0 4px;
+      color: var(--amber);
+    }
+
+    p.lead {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      color: var(--uit-sky);
+      margin-bottom: 8px;
+      border: none;
+      padding: 0;
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .card ul li::before {
+      content: "• ";
+      color: var(--amber);
+      font-weight: bold;
+    }
+
+    .detail-box, .highlight-box, .challenge-box {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .detail-box {
+      background: rgba(2, 132, 199, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      color: #e2e8f0;
+    }
+
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.1), rgba(251, 191, 36, 0.06));
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      color: #fef3c7;
+    }
+
+    .challenge-box {
+      background: rgba(239, 68, 68, 0.06);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: #fecaca;
+    }
+
+    .detail-box strong, .highlight-box strong, .challenge-box strong {
+      font-size: 12px;
+    }
+
+    .detail-box code, .highlight-box code, .challenge-box code {
+      background: rgba(2, 132, 199, 0.2);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #fbbf24); color: #0f172a; }
+    .btn-outline { background: rgba(15, 23, 42, 0.9); color: #e0f2fe; border: 1px solid var(--border); }
+
+    code {
+      background: rgba(2, 132, 199, 0.15);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-btn {
+      background: rgba(56, 189, 248, 0.12);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover { background: rgba(56, 189, 248, 0.25); }
+
+    .nav-btn.playing {
+      background: rgba(56, 189, 248, 0.4);
+      color: #fff;
+      border-color: rgba(56, 189, 248, 0.6);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+    .counter { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 48px; text-align: center; }
+
+    @media (max-width: 860px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .slide { padding: 20px 18px; max-height: 82vh; overflow-y: auto; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="deck">
+    <!-- SLIDE 1: GIỚI THIỆU GAME & LINK MỞ NHANH -->
+    <section class="slide active">
+      <span class="badge">Đồ án Mô phỏng 3D • UIT (ĐHQG-HCM)</span>
+      <h1>UIT 3D Campus Simulation</h1>
+      <p class="lead">
+        Trò chơi thế giới mở 3D mô phỏng khuôn viên <strong>Trường Đại học Công nghệ Thông tin (UIT)</strong> dựa trên
+        mô hình kiến trúc thật (<code>map.obj</code>), tích hợp vật lý thời gian thực, 64 nhân vật tự chủ, nhiệm vụ tân
+        sinh viên và lái xe máy tự do trên trình duyệt.
+      </p>
+
+      <div class="highlight-box">
+        <strong>🎯 Mục tiêu dự án:</strong> Xây dựng ứng dụng Web 3D tương tác mô phỏng toàn bộ khuôn viên UIT mượt mà ở <strong>60 FPS</strong> trên trình duyệt, không cần cài đặt, chạy ngay trên <code>localhost</code> hoặc deploy static hosting.
+      </div>
+
+      <h3>✨ Điểm nổi bật kỹ thuật</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h3>🏫 Không gian UIT thật (Hybrid 3D)</h3>
+          <ul>
+            <li>Model chính: <code>map.obj</code> + <code>map.mtl</code> từ <strong>UIT-iMap GitHub</strong></li>
+            <li>Auto-normalize: Scale 1 unit = 1 mét, căn tâm (0,0), grounding y=0</li>
+            <li>Cảnh quan procedural: Cây, đèn, ghế, bụi, xe đậu bằng <code>InstancedMesh</code></li>
+            <li>8 khu mốc: Cổng trước/sau, Tòa A/B/C/E, Sân thể thao, Bãi xe</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🎮 Gameplay mượt mà 60 FPS</h3>
+          <ul>
+            <li>Điều khiển: WASD/Shift/Space, chuột xoay camera</li>
+            <li>3 chế độ camera: Third-person / First-person / Flycam Orbit</li>
+            <li>Xe máy vật lý: Gia tốc, phanh tay, đèn trước tự bật đêm/h hoàng hôn</li>
+            <li>Fast Travel an toàn: Teleport + reset velocity tránh rơi xuyên sàn</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>👥 Hệ thống sống động</h3>
+          <ul>
+            <li>56 crowd instanced + 8 NPC tương tác = 64 entity</li>
+            <li>AI hành vi: Đi bộ, jogging, chatting, resting, sheltering, going-home</li>
+            <li>Tuân thủ giờ hành chính: Sáng đầy, chiều/tối tan trường về cổng</li>
+            <li>Phản ứng môi trường: Trú mưa, vẫy chào player</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="detail-box">
+        <strong>📐 Quy ước tọa độ:</strong> 1 unit = 1 mét | Mặt đất <code>y = 0</code> | Bắc <code>-Z</code> | Nam <code>+Z</code> | Đông <code>+X</code> | Tây <code>-X</code> |
+        Kích thước khuôn viên ~180m × 160m. Nhân vật cao ~1.7m khớp tỷ lệ cửa ra vào, tầng lầu.
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="button" onclick="launchGame(false)">
+          🌐 Mở Game trên Web
+        </button>
+        <button class="btn btn-amber" type="button" onclick="launchGame(true)">
+          🖥️ Mở Game dạng App (Cửa sổ riêng)
+        </button>
+        <a class="btn btn-outline" href="./Mo_Game_UIT_3D.bat" download>
+          ⚡ Tải / Chạy Launcher (.bat)
+        </a>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: TÍNH NĂNG GAMEPLAY & ĐỒ HỌA -->
+    <section class="slide">
+      <span class="badge">Tính năng cốt lõi</span>
+      <h2>Gameplay, Vật lý &amp; Đồ họa 3D</h2>
+
+      <div class="detail-box"><strong>🏗 Hybrid 3D:</strong> Model thật <code>map.obj</code> (UIT-iMap) + procedural <code>InstancedMesh</code> (cây, đèn, ghế, xe) — 1 draw call/loại.</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>⚙️ Vật lý &amp; Địa hình</h3>
+          <ul>
+            <li>Heightmap <code>Float32Array</code> 240² (1m/ô), nội suy song tuyến (<code>getGroundHeight</code>) — chân/NPC/xe bám khít dốc.</li>
+            <li>Bake tường (<code>bakeWallColliders</code>): quét mesh → lọc mặt đứng → gộp grid thành <code>CuboidCollider</code> strips (nghìn tri → trăm box).</li>
+            <li>Mở lối đi Tòa C; tường bao 4 mặt + cột đèn/cờ; safety plane <code>y=-5</code> (10m dày).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🌤️ Environment &amp; Audio</h3>
+          <ul>
+            <li><strong>Day:</strong> <code>&lt;Sky&gt;</code> turbidity 1.8, Sun glow 3 lớp, 24 mây vòng tròn.</li>
+            <li><strong>Sunset:</strong> turbidity 10, rayleigh 4, mie 0.012, Sun 1/2 chân trời, mây hồng.</li>
+            <li><strong>Night:</strong> 5k <code>&lt;Stars&gt;</code>, Moon khuyết (2 disc), emissive: đèn đường, chữ UIT, 8 đèn nấm.</li>
+            <li><strong>Mưa:</strong> 500 <code>Points</code> theo player, fog ↑, light ↓.</li>
+            <li><strong>Audio (Web Audio API):</strong> nhạc pentatonic loop 3.8s, bước chân noise+lowpass, động cơ sawtooth, <strong>tần số tỷ lệ thuận tốc độ</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="challenge-box"><strong>⚡ Fixes:</strong> Z-fighting → <code>polygonOffset</code> per-material; Camera jitter → <code>lockRotations</code> + lerp <code>1-exp(-speed*dt)</code>; Fast-travel fall → <code>setTranslation(y+1.5)</code> + <code>setLinvel(0)</code>.</div>
+    </section>
+
+    <!-- SLIDE 3: HỆ THỐNG ĐÁM ĐÔNG & NHIỆM VỤ -->
+    <section class="slide">
+      <span class="badge">AI Hành vi &amp; Nhiệm vụ</span>
+      <h2>64 Nhân vật Tự chủ &amp; Hệ thống Nhiệm vụ</h2>
+
+      <div class="detail-box"><strong>🧠 Agent-based:</strong> Crowd = state machine 60Hz (<code>CampusCrowd.tsx</code>, <code>InstancedMesh</code> 8 parts×56). NPC riêng (<code>NPC.tsx</code>) có patrol/greeting/dialogue.</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>👥 Crowd: Logic Xã hội &amp; Giờ hành chính</h3>
+          <ul>
+            <li><strong>Sáng (Day):</strong> 56 crowd + 8 NPC = 64. Role: security(2), night-owl(3), jogger(6), club(4), student(41).</li>
+            <li><strong>Chiều (Sunset):</strong> 23 người (student→<code>going-home</code>→ẩn).</li>
+            <li><strong>Đêm (Night):</strong> 13 người (security+night-owl+NPC).</li>
+            <li><strong>States:</strong> walking→chatting→resting→jogging→sheltering→going-home. Timer + hub random (<code>CAMPUS_HUBS</code>).</li>
+            <li><strong>Social:</strong> chat cặp (partnerId), jog <code>SPORTS_TRACK</code>, shelter <code>SHELTER_SPOTS</code>, wave player <3.5m.</li>
+            <li><strong>Perf:</strong> 1 draw call/part, <code>instanceMatrix.needsUpdate=true</code> per-frame.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🎯 Quest &amp; HUD</h3>
+          <ul>
+            <li><strong>8 NPC:</strong> greetings(3), dialogues(2-3), shirtColor, patrolRadius+walkSpeed.</li>
+            <li><strong>Interact:</strong> <5.5m → prompt <code>E</code> → <code>DialogueBox</code> pagination.</li>
+            <li><strong>5 Quest chain:</strong> Gate→Sảnh A→Tòa B→Tòa C→Tòa E. Mỗi: target NPC, GPS, ĐRL 15-25.</li>
+            <li><strong>Quiz:</strong> 4 câu UIT, đúng +10 ĐRL, feedback xanh/đỏ.</li>
+            <li><strong>Persist:</strong> <code>localStorage</code> <code>uit_3d_gta_progress_v1</code> (drlPoints, questIndex, completedIds[]).</li>
+            <li><strong>HUD:</strong> QuestTracker (ĐRL, stamina, speedometer, GPS), Minimap (Fast Travel 8, quest pulse, bike).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="highlight-box"><strong>💡 Insight:</strong> Deterministic pseudo-random (<code>Math.sin(seed*12.9898...)</code>) → reproducible, no RNG. NPC (dialogue/quest) tách biệt Crowd (visual/social).</div>
+    </section>
+
+    <!-- SLIDE 4: CÔNG NGHỆ SỬ DỤNG -->
+    <section class="slide">
+      <span class="badge">Tech Stack</span>
+      <h2>Công nghệ sử dụng trong đồ án</h2>
+
+      <div class="detail-box"><strong>🏗 Philosophy:</strong> zero-dep runtime (Web Audio API, procedural geo), React-only, TS strict, bundle-optimized (manualChunks + lazy).</div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>🎨 Frontend &amp; UI</h3>
+          <ul>
+            <li>React <code>18.3</code> — Concurrent, auto-batching</li>
+            <li>TypeScript <code>5.6</code> — Strict, noUnused, type-safe hooks</li>
+            <li>Vite <code>6.0</code> — HMR <100ms, 4 manualChunks</li>
+            <li>Tailwind <code>v4</code> — JIT, no config, utility-first HUD</li>
+            <li>Lucide React — tree-shakable, consistent stroke</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🧊 3D &amp; Physics</h3>
+          <ul>
+            <li>Three.js <code>0.169</code> — OBJ/MTL loader, mergeGeometries, InstancedMesh</li>
+            <li>R3F <code>8.17</code> — Declarative, useFrame 60Hz, useLoader async</li>
+            <li>Drei <code>9.117</code> — Sky, Stars, Html labels, OrbitControls</li>
+            <li>Rapier <code>1.5</code> — WASM, RigidBody, Capsule/CuboidCollider, CCD</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🧠 State &amp; Data</h3>
+          <ul>
+            <li>Zustand <code>5.0</code> — mutable refs (pos, heading, stamina, speed) → 0 re-render/frame</li>
+            <li>Web Audio API — AudioContext singleton, synth real-time</li>
+            <li>localStorage — ĐRL, quest progress, auto-save</li>
+            <li>UIT-iMap — map.obj/mtl, auto-scale/ground, bake heightmap+colliders</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin-top:10px;">⚡ Performance Patterns</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h4>🎯 Render</h4>
+          <ul style="font-size:12px; color:#cbd5e1; line-height:1.5;">
+            <li>mergeGeometries by material → ↓ draw calls</li>
+            <li>InstancedMesh crowd (56×8), props</li>
+            <li>frustumCulled=true, matrixAutoUpdate=false</li>
+            <li>Shadow 1024², bias tuned</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>📦 Bundle/Load</h4>
+          <ul style="font-size:12px; color:#cbd5e1; line-height:1.5;">
+            <li>4 manualChunks, React.lazy + Suspense</li>
+            <li>useProgress loading real-time</li>
+            <li>Model từ /public/models/ (no import)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>🔄 Runtime</h4>
+          <ul style="font-size:12px; color:#cbd5e1; line-height:1.5;">
+            <li>Zustand refs per-frame (no render)</li>
+            <li>dt=min(delta,0.05) anti-spiral</li>
+            <li>Proximity check 10Hz throttle</li>
+            <li>Deterministic random (no Math.random)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: QUY TRÌNH AI AGENT -->
+    <section class="slide">
+      <span class="badge">AI Engineering</span>
+      <h2>Công nghệ &amp; Quy trình AI Agent phát triển</h2>
+
+      <div class="detail-box">
+        <strong>🤖 AI-First Development:</strong> Toàn bộ dự án được phát triển với sự hỗ trợ của AI Agent (OpenCode) theo quy trình <strong>Spec → Plan → Implement → Verify → Iterate</strong>. AI không chỉ viết code mà còn: thiết kế kiến trúc, review code, debug, tối ưu performance, viết docs, tạo slides.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>⚡ AI Agent &amp; Slash Commands</h3>
+          <ul>
+            <li><code>/goal</code> — <strong>Autonomous execution</strong>: Đặt mục tiêu cao cấp (ví dụ: "triển khai hệ thống quest hoàn chỉnh"), Agent tự phân chia task, implement, test, fix cho đến khi pass tiêu chí.</li>
+            <li><code>/plan</code> — <strong>Technical specification</strong>: Sinh ra <code>implementation_plan.md</code> chi tiết: kiến trúc component, data flow, API contract, test cases, acceptance criteria — review trước khi code.</li>
+            <li><code>/grill-me</code> — <strong>Adversarial interview</strong>: Agent đóng vai reviewer nghiêm ngặt, đặt câu hỏi "tại sao chọn X không phải Y?", "edge case nào?", "performance implication?" — loại bỏ <em>giả định</em> mơ hồ.</li>
+            <li><strong>Context management:</strong> Agent duy trì context qua nhiều turn, hiểu codebase toàn bộ (grep/read tool), không bị "goldfish memory".</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🤖 Điều phối Subagent &amp; Agent Loop</h3>
+          <ul>
+            <li><strong>Subagent Orchestration:</strong> Main agent điều phối các subagent chuyên biệt qua <code>invoke_subagent</code>/<code>send_message</code>:
+              <ul style="margin-top:6px; padding-left:16px; font-size:13px; color:#cbd5e1;">
+                <li><code>browser</code> subagent: Điều khiển Chrome DevTools (Puppeteer/CDP) — kiểm tra FPS, console errors, network, screenshot visual regression.</li>
+                <li><code>research</code> subagent: Tìm hiểu docs, best practice, benchmark library, so sánh giải pháp.</li>
+                <li><code>explore</code> subagent: Quét codebase lớn, tìm pattern, refactor candidate.</li>
+              </ul>
+            </li>
+            <li><strong>Agent Loop (ReAct - Reason + Act):</strong> Chu trình lặp tự chủ:
+              <ol style="margin-top:6px; padding-left:18px; font-size:13px; color:#cbd5e1;">
+                <li><strong>Analyze</strong>: Đọc code/context, hiểu vấn đề</li>
+                <li><strong>Plan</strong>: Chia nhỏ task, ưu tiên rủi ro cao trước</li>
+                <li><strong>Implement</strong>: Sửa code (edit/write tool), follow convention</li>
+                <li><strong>Verify</strong>: Chạy <code>tsc -b</code>, <code>vite build</code>, <code>npm run dev</code> + browser check</li>
+                <li><strong>Fix/Iterate</strong>: Nếu lỗi → phân tích stack trace, sửa, lặp lại</li>
+              </ol>
+            </li>
+            <li><strong>Quality Gates:</strong> Mỗi phase phải pass: 0 TS error, 0 build warning, 60fps stable, no console error, responsive UI.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="highlight-box">
+        <strong>📈 Kết quả thực tế:</strong> Từ blank Vite project → full game 3D (~3000 LOC TSX/TS) trong vài ngày thay vì vài tuần. AI giúp: boilerplate R3F/Rapier, math-heavy logic (heightmap, collider baking, bilinear interpolation), performance patterns (InstancedMesh, Zustand refs, mergeGeometries), UI polish (Tailwind, accessibility).
+      </div>
+    </section>
+
+    <!-- SLIDE 6: NGUỒN THAM KHẢO MÔ HÌNH 3D UIT -->
+    <section class="slide">
+      <span class="badge">Tài nguyên &amp; Tham khảo</span>
+      <h2>Nguồn tham khảo mô hình UIT 3D</h2>
+
+      <div class="detail-box">
+        <strong>🔄 Pipeline tích hợp model:</strong> <code>GitHub (UIT-iMap)</code> → <code>clone fresh</code> → <code>models/uit-imap-model-design/</code> → <code>public/models/</code> (Vite serve) → <code>UitImapModel.tsx</code> (OBJLoader+MTLLoader) → Auto-scale/grounding → Bake heightmap + wall colliders → Merge geometries by material → Runtime render.
+      </div>
+
+      <p class="lead">
+        Kiến trúc khuôn viên Trường Đại học Công nghệ Thông tin (UIT) trong đồ án được xây dựng và đối chiếu từ các nguồn mô hình 3D cộng đồng:
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🧊 Sketchfab — UIT 3D Model</h3>
+          <ul>
+            <li>Mô hình tham khảo tổng quan khuôn viên Đại học Công nghệ Thông tin (UIT) — dùng để đối chiếu tỷ lệ, bố cục tòa nhà, màu sắc brand.</li>
+            <li>Format: glTF/GLB, xem được trực tiếp trên trình duyệt, hỗ trợ orbit controls, material inspection.</li>
+            <li style="word-break: break-all;">
+              <a
+                href="https://sketchfab.com/3d-models/university-of-information-technology-uit-d181e02670c6451e97c2469030c9a317"
+                target="_blank"
+                rel="noopener"
+                style="color: #7dd3fc; text-decoration: underline;"
+              >
+                https://sketchfab.com/3d-models/university-of-information-technology-uit-d181e02670c6451e97c2469030c9a317
+              </a>
+            </li>
+          </ul>
+          <div class="actions">
+            <a
+              class="btn btn-primary"
+              href="https://sketchfab.com/3d-models/university-of-information-technology-uit-d181e02670c6451e97c2469030c9a317"
+              target="_blank"
+              rel="noopener"
+            >
+              🔗 Mở trên Sketchfab
+            </a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>📦 GitHub — UIT-iMap Model Design (Nguồn chính)</h3>
+          <ul>
+            <li>Repository: <code>UIT-iMap/uit-imap-model-design</code> — chứa file nguồn thật: <code>map.obj</code>, <code>map.mtl</code>, <code>map.skp</code> (SketchUp), <code>map.blend1</code> (Blender backup), <code>map/uit_logo.png</code> texture.</li>
+            <li>Được clone fresh vào <code>models/uit-imap-model-design/</code> (có <code>.git</code> submodule), copy sang <code>public/models/uit-imap-model-design/</code> để Vite serve tại <code>/models/...</code>.</li>
+            <li><strong>Tích hợp runtime:</strong> <code>UitImapModel.tsx</code> dùng <code>OBJLoader</code> + <code>MTLLoader</code> (Three.js), auto-normalize (Box3 → center X/Z, minY=0, scale ~220m span), bake heightmap (240×240 Float32Array), bake wall colliders (grid 154×154 → CuboidCollider strips).</li>
+            <li><strong>Material handling:</strong> Phân loại material theo tên: window (emissive night), UIT sign/bollard (emissive night/sunset), building (roughness ≥0.4). Polygon offset per-material tránh z-fighting.</li>
+            <li style="word-break: break-all;">
+              <a
+                href="https://github.com/UIT-iMap/uit-imap-model-design"
+                target="_blank"
+                rel="noopener"
+                style="color: #fbbf24; text-decoration: underline;"
+              >
+                https://github.com/UIT-iMap/uit-imap-model-design
+              </a>
+            </li>
+          </ul>
+          <div class="actions">
+            <a
+              class="btn btn-amber"
+              href="https://github.com/UIT-iMap/uit-imap-model-design"
+              target="_blank"
+              rel="noopener"
+            >
+              🔗 Mở trên GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge-box">
+        <strong>⚠️ Lưu ý kỹ thuật:</strong> Model xuất từ SketchUp có face đơn (single-sided), normal không nhất quán, material trùng lặp. Xử lý: <code>toNonIndexed()</code> → <code>computeVertexNormals()</code> → <code>mergeGeometries</code> theo material → <code>side = FrontSide</code> + <code>polygonOffset</code> → <code>matrixAutoUpdate = false</code> cho static mesh.
+      </div>
+    </section>
+
+    <!-- SLIDE 7: TRẢI NGHIỆM TRỰC TIẾP -->
+    <section class="slide">
+      <span class="badge">Demo &amp; Tổng kết</span>
+      <h2>Mở &amp; Trải nghiệm Game ngay</h2>
+
+      <div class="highlight-box">
+        <strong>🚀 Quick Start:</strong> Double-click <code>Mo_Game_UIT_3D.bat</code> → Tự động chạy <code>npm run dev</code> → Mở trình duyệt tại <code>http://localhost:5173</code> (hoặc cổng 5173-5177). Hoặc dùng nút dưới đây nếu server đã chạy.
+      </div>
+
+      <p class="lead">
+        Đảm bảo dev server đang chạy (<code>npm run dev</code>). Bạn có thể mở game trực tiếp trên tab trình duyệt hoặc
+        mở dưới dạng cửa sổ App độc lập để trình chiếu toàn màn hình.
+      </p>
+
+      <h3>🎮 Hướng dẫn Demo chi tiết (5-7 phút)</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4>1. Di chuyển & Camera (1.5 phút)</h4>
+          <ul style="font-size:13px; color:#cbd5e1; line-height:1.7;">
+            <li><strong>WASD</strong> đi bộ, <strong>Shift</strong> chạy (stamina giảm), <strong>Space</strong> nhảy</li>
+            <li>Giữ <strong>chuột trái/phải</strong> xoay camera, <strong>cuộn chuột</strong> zoom</li>
+            <li><strong>V</strong>: Toggle Third-person → First-person → Flycam Orbit</li>
+            <li><strong>H</strong>: Khóa camera theo hướng nhân vật (tiện khi chạy thẳng)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>2. Xe máy & Fast Travel (1.5 phút)</h4>
+          <ul style="font-size:13px; color:#cbd5e1; line-height:1.7;">
+            <li>Đi tới Bãi giữ xe (góc Đông-Nam), nhấn <strong>F</strong> lên xe</li>
+            <li>WASD lái xe, <strong>Space</strong> phanh tay, đèn trước tự bật lúc Night/Sunset</li>
+            <li>Mở <strong>Minimap</strong> (góc dưới phải) → Click landmark Fast Travel</li>
+            <li>Nhấn <strong>F</strong> lần 2 để xuống xe, player xuất hiện bên cạnh xe</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>3. NPC & Quest (2 phút)</h4>
+          <ul style="font-size:13px; color:#cbd5e1; line-height:1.7;">
+            <li>Đi tới Cổng trước → gặp <strong>Anh Minh</strong> (áo xanh) → nhấn <strong>E</strong></li>
+            <li>Hoàn thành Quest 1 → nhận +15 ĐRL → hiện Quiz mini-game</li>
+            <li>Dùng Minimap GPS target (vòng tròn nhấp nháy) → Fast Travel tới Tòa A</li>
+            <li>Gặp <strong>Chị Thảo</strong> (Sảnh A) → Quest 2 → +20 ĐRL</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>4. Environment & Crowd (1.5 phút)</h4>
+          <ul style="font-size:13px; color:#cbd5e1; line-height:1.7;">
+            <li>Control Panel (góc trên phải): Click <strong>☀️/🌅/🌙</strong> đổi thời gian, <strong>☁️</strong> bật mưa</li>
+            <li>Night mode: 5000 sao, Mặt Trăng khuyết, đèn đường sáng, chữ UIT phát sáng</li>
+            <li>Mưa: Crowd trú dưới mái che (<code>SHELTER_SPOTS</code>), fog density tăng</li>
+            <li>Control Panel: FPS counter, tọa độ real-time, crowd count (sáng 64, tối 13)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="detail-box">
+        <strong>🎯 Checklist trình diễn ấn tượng:</strong>
+        <ul style="margin-top:8px; padding-left:18px;">
+          <li>✅ Chạy mượt 60 FPS (xem FPS counter)</li>
+          <li>✅ Không rơi xuyên sàn, không kẹt tường (physics stable)</li>
+          <li>✅ Fast Travel tức thì, không loading</li>
+          <li>✅ Quest chain hoàn chỉnh 1→2→3→4→5</li>
+          <li>✅ Night mode đẹp mắt (emissive windows, moon, stars)</li>
+          <li>✅ Crowd hành vi tự nhiên (chat, jog, shelter, wave)</li>
+          <li>✅ Âm thanh procedural: nhạc nền, bước chân, động cơ xe</li>
+        </ul>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="button" onclick="launchGame(false)">
+          🌐 Mở Web Game
+        </button>
+        <button class="btn btn-amber" type="button" onclick="launchGame(true)">
+          🖥️ Mở App Window (1280×760)
+        </button>
+      </div>
+
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(148,163,184,0.2); text-align: center; color: var(--muted); font-size: 14px;">
+        <p><strong>UIT 3D Campus Simulation</strong> — Đồ án mô phỏng 3D tương tác khuôn viên UIT</p>
+        <p>Tech: React 18 + Three.js + R3F + Rapier + Zustand + Tailwind v4 + Web Audio API</p>
+        <p style="margin-top: 8px;">💡 <em>"Code writes code. AI amplifies human intent."</em></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="controls" aria-label="Điều khiển slide">
+    <button class="nav-btn" type="button" onclick="prevSlide()" title="Trước (←)">◀ Trước</button>
+    <button class="nav-btn" type="button" onclick="goToSlide(1)" title="Trang chủ (Home)">🏠 1</button>
+    <span class="counter" id="counter">1 / 7</span>
+    <button class="nav-btn" type="button" onclick="toggleAutoPlay()" id="autoPlayBtn" title="Tự động chạy slideshow">⏶ Tự động</button>
+    <button class="nav-btn" type="button" onclick="nextSlide()" title="Tiếp (→, Space)">Sau ▶</button>
+  </nav>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    let current = 0;
+    let autoPlayTimer = null;
+    const AUTO_PLAY_INTERVAL = 8000; // 8 giây
+    const total = slides.length;
+
+    function showSlide(index) {
+      // Vòng lặp vô hạn:
+      //   slide 7 bấm "Sau" -> về slide 1
+      //   slide 1 bấm "Trước" -> về slide 7
+      current = ((index % total) + total) % total;
+
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === current);
+      });
+      if (counter) counter.textContent = `${current + 1} / ${total}`;
+    }
+
+    function nextSlide() {
+      showSlide(current + 1);
+      resetAutoPlay();
+    }
+
+    function prevSlide() {
+      showSlide(current - 1);
+      resetAutoPlay();
+    }
+
+    function goToSlide(n) {
+      showSlide(n - 1); // n là số 1-based (1, 2, ...)
+      resetAutoPlay();
+    }
+
+    function toggleAutoPlay() {
+      const btn = document.getElementById('autoPlayBtn');
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        btn.textContent = '⏶ Tự động';
+        btn.classList.remove('playing');
+      } else {
+        autoPlayTimer = setInterval(() => nextSlide(), AUTO_PLAY_INTERVAL);
+        btn.textContent = '⏸ Tự động';
+        btn.classList.add('playing');
+      }
+    }
+
+    function resetAutoPlay() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = setInterval(() => nextSlide(), AUTO_PLAY_INTERVAL);
+      }
+    }
+
+    // Khởi tạo hiển thị slide 1
+    showSlide(0);
+
+    // Phím bàn phím
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(1);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(total);
+      }
+    });
+
+    // Hỗ trợ vuốt (swipe) trên điện thoại
+    let touchStartX = 0;
+    let touchEndX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) nextSlide();   // vuốt sang trái = slide tiếp theo
+        else prevSlide();            // vuốt sang phải = slide trước
+        resetAutoPlay();
+      }
+    }, { passive: true });
+
+    // ==== Các hàm giữ nguyên cho nút mở game ====
+    async function findRunningServer() {
+      const ports = [5177, 5173, 5174, 5175, 5176];
+      for (const port of ports) {
+        const url = `http://localhost:${port}/`;
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 450);
+          await fetch(url, { mode: 'no-cors', signal: ctrl.signal });
+          clearTimeout(timer);
+          return url;
+        } catch {
+          // Port not listening
+        }
+      }
+      return null;
+    }
+
+    async function launchGame(asApp) {
+      const url = await findRunningServer();
+      if (url) {
+        if (asApp) {
+          window.open(
+            url,
+            'UIT3DCampusApp',
+            'width=1280,height=760,menubar=no,toolbar=no,location=no,status=no'
+          );
+        } else {
+          window.open(url, '_blank', 'noopener');
+        }
+        return;
+      }
+      alert(
+        'Chưa thấy Vite server đang chạy (cổng 5173–5177).\n\n' +
+        'Hãy double-click file "Mo_Game_UIT_3D.bat" trong thư mục dự án để tự động bật Vite server và mở game!'
+      );
+    }
+  </script>
+
+</body>
+
+</html>
