@@ -36,13 +36,12 @@ const MobileControls = lazy(() =>
 );
 
 export function App() {
-  const { startProceduralMusic, stopProceduralMusic } = useAudioManager();
+  const { stopProceduralMusic } = useAudioManager();
 
-  // Start procedural background music (fallback if no music files)
+  // Cleanup procedural music on unmount
   useEffect(() => {
-    startProceduralMusic();
     return () => stopProceduralMusic();
-  }, [startProceduralMusic, stopProceduralMusic]);
+  }, [stopProceduralMusic]);
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-slate-950">

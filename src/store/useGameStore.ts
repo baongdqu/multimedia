@@ -198,7 +198,7 @@ export const useGameStore = create<GameState>((set) => ({
   nearbyPrompt: null,
   setNearbyPrompt: (prompt) => set({ nearbyPrompt: prompt }),
 
-  isMuted: true,
+  isMuted: false,
   toggleMute: () => set((state) => ({ isMuted: !state.isMuted })),
 
   isDriving: false,

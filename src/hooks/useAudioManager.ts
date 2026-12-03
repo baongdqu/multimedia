@@ -75,20 +75,29 @@ export function getCategoryVolume(category: AudioCategory): number {
 }
 
 // ===== Audio Loading =====
+const failedAudioUrls = new Set<string>();
+
 export async function loadAudio(url: string): Promise<AudioBuffer> {
   if (audioCache.has(url)) return audioCache.get(url)!;
+  // Missing files are remembered so callers fall back to procedural sound without re-fetching every frame
+  if (failedAudioUrls.has(url)) throw new Error(`Audio unavailable: ${url}`);
   
   const ctx = getAudioContext();
   if (!ctx) throw new Error('AudioContext not available');
   
   try {
     const response = await fetch(url);
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!response.ok || contentType.includes('text/html')) {
+      throw new Error(`HTTP ${response.status} (${contentType || 'unknown type'})`);
+    }
     const arrayBuffer = await response.arrayBuffer();
     const buffer = await ctx.decodeAudioData(arrayBuffer);
     audioCache.set(url, buffer);
     return buffer;
   } catch (e) {
-    console.warn(`Failed to load audio: ${url}`, e);
+    failedAudioUrls.add(url);
+    console.warn(`Failed to load audio (falling back to procedural): ${url}`);
     throw e;
   }
 }
@@ -344,7 +353,7 @@ export function startProceduralMusic() {
   
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-  masterGain.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 1.2);
+  masterGain.gain.exponentialRampToValueAtTime(1.0, ctx.currentTime + 1.2);
   masterGain.connect(categoryGains.music);
   
   let chordIndex = 0;
@@ -362,7 +371,7 @@ export function startProceduralMusic() {
       osc.frequency.setValueAtTime(freq, now);
       
       noteGain.gain.setValueAtTime(0.0001, now);
-      noteGain.gain.exponentialRampToValueAtTime(0.18 / chord.length, now + 0.8);
+      noteGain.gain.exponentialRampToValueAtTime(0.5 / chord.length, now + 0.8);
       noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
       
       osc.connect(noteGain);
@@ -405,10 +414,10 @@ export function playProceduralFootstep(isSprinting: boolean) {
   
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(isSprinting ? 480 : 340, now);
+  filter.frequency.setValueAtTime(isSprinting ? 900 : 650, now);
   
   const gain = ctx.createGain();
-  gain.gain.setValueAtTime(isSprinting ? 0.14 : 0.09, now);
+  gain.gain.setValueAtTime(isSprinting ? 0.55 : 0.4, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
   
   src.connect(filter);
@@ -452,7 +461,25 @@ export function updateProceduralEngine(active: boolean, speedRatio: number) {
   const now = ctx.currentTime;
   engineOsc.frequency.setTargetAtTime(55 + clamped * 100, now, 0.06);
   engineFilter.frequency.setTargetAtTime(200 + clamped * 380, now, 0.06);
-  engineGain.gain.setTargetAtTime(0.035 + clamped * 0.045, now, 0.08);
+  engineGain.gain.setTargetAtTime(0.09 + clamped * 0.12, now, 0.08);
+}
+
+// Short confirmation chime so the player immediately hears that audio is working
+function playStartupChime(ctx: AudioContext) {
+  const now = ctx.currentTime;
+  [659.25, 880].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now + i * 0.14);
+    gain.gain.setValueAtTime(0.0001, now + i * 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.35, now + i * 0.14 + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.5);
+    osc.connect(gain);
+    gain.connect(categoryGains.ui);
+    osc.start(now + i * 0.14);
+    osc.stop(now + i * 0.14 + 0.55);
+  });
 }
 
 // ===== React Hook =====
@@ -462,25 +489,28 @@ export function useAudioManager() {
   const isRaining = useGameStore((s) => s.isRaining);
   
   // Initialize audio context on first user interaction
-  const initialized = useRef(false);
+  const unlocked = useRef(false);
   
   useEffect(() => {
-    const initAudio = () => {
-      if (!initialized.current) {
-        getAudioContext();
-        initialized.current = true;
+    const unlockAudio = () => {
+      const ctx = getAudioContext(); // resumes the context inside a user gesture
+      const firstUnlock = !unlocked.current;
+      unlocked.current = true;
+      if (!useGameStore.getState().isMuted) {
+        setMasterVolume(1);
+        startProceduralMusic();
+        if (firstUnlock && ctx) playStartupChime(ctx);
       }
     };
     
-    window.addEventListener('click', initAudio, { once: true });
-    window.addEventListener('keydown', initAudio, { once: true });
+    const events = ['pointerdown', 'click', 'keydown'] as const;
+    events.forEach((evt) => window.addEventListener(evt, unlockAudio));
     return () => {
-      window.removeEventListener('click', initAudio);
-      window.removeEventListener('keydown', initAudio);
+      events.forEach((evt) => window.removeEventListener(evt, unlockAudio));
     };
   }, []);
   
-  // Mute handling
+  // Mute handling (also restarts music when the user un-mutes)
   useEffect(() => {
     if (isMuted) {
       setMasterVolume(0);
@@ -488,6 +518,7 @@ export function useAudioManager() {
       audioPlayer.stopAll();
     } else {
       setMasterVolume(1);
+      if (unlocked.current) startProceduralMusic();
     }
   }, [isMuted]);
   
@@ -509,12 +540,12 @@ export function useAudioManager() {
     };
     
     if (ambientMap[timeOfDay]) {
-      playAmbient(timeOfDay, ambientMap[timeOfDay], 0.3);
+      playAmbient(timeOfDay, ambientMap[timeOfDay], 0.3).catch(() => {});
     }
     
     // Rain
     if (isRaining) {
-      playAmbient('rain', '/audio/ambient/rain.mp3', 0.5);
+      playAmbient('rain', '/audio/ambient/rain.mp3', 0.5).catch(() => {});
     } else {
       stopAmbient('rain');
     }
